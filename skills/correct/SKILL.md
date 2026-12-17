@@ -1,32 +1,32 @@
 ---
 name: correct
-description: Find the mistakes agents keep repeating in this repository and change the repository so each becomes impossible, preferring architecture, then types, then a lint naming the fix, then a test, and docs last. Use for "correct" or after the user corrects the same mistake twice.
+description: "Find the mistakes agents keep repeating in this repo and make each one impossible. Try architecture first, then types, then a lint whose error names the fix, then a test, and write docs last. Prove each check fails on a real past mistake. Repeat this each time the operator corrects you. Use for /correct."
 disable-model-invocation: true
 ---
 
 # Correct
 
-Change the repository so the next agent cannot make the mistakes the user keeps correcting. Assume every contributor sees only the files it opened, copies the nearest example and takes the shortest path that compiles. A change that looks right from one file must be right for the whole repository.
+The operator keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent can't make them.
 
-## Find the classes
+Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repo so a change that looks right from one file is right for the whole repo.
 
-Read recent commits, reverts, review comments, agent instruction files and comments that explain workarounds. Group the mistakes into classes. A class counts once it has happened twice.
+## Find the mistake classes
+
+First, read recent commits, reverts, review comments, agent instruction files, and comments that explain workarounds. Group the mistakes into classes. A class counts once it has happened twice.
 
 ## Fix each class at the highest level that works
 
-1. **Architecture.** One owner per piece of state, one supported way per task. Hide internals so the wrong import fails. One source of truth in place of hand-synced lists. Delete old ways and dead code an agent would copy.
-2. **Types.** Make the bad state unwritable. If bad code still compiles, add a lint or CI check whose error names the file, type or function to use. If the pattern is already common, fail only on new occurrences.
-3. **Tests.** Test the behaviour. Fix or delete tests that pass when the behaviour breaks or fail when only internals change.
-4. **Docs or agent rules,** last and only for judgment calls. Nothing fails when an agent skips them.
+1. **Eliminate it with architecture.** Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth. Delete old ways and dead code an agent would copy.
+2. **Enforce it with types so the bad state can't be written.** If bad code still compiles, add a lint or CI check whose error names the file, type, or function to use instead. If the pattern is already common, fail only when a change adds more.
+3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
+4. **Write docs or agent rules last, only for judgment calls.** Nothing fails when an agent skips them.
 
-## Prove
+## Fix and prove
 
-Fix the most frequent classes now, one commit each. Show each new check failing on a real past mistake. Run the same command locally and in CI. An exception sits on the offending line with a reason.
+Then fix the most frequent classes now, one commit each. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
 
-## Keep the table
+## Keep the rule table
 
-The agent instruction file holds a table pairing each rule with what enforces it. On each new correction, fix the mistake and add the rule. A rule already listed but unenforced is a repeat: enforce it at the highest level in the same change. Drop a rule once its mistake cannot happen.
+Last, keep a table in the agent instruction file that pairs each rule with what enforces it. When the operator corrects you, fix the mistake and add the rule. If the rule was already there and nothing enforces it, that's a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen.
 
-Reply with each class, its evidence, the level chosen, and why no higher level worked.
-
-Turning a session's lessons into edits of skills is `reflect`'s job.
+**Reply:** each class with its evidence, the level you picked, and why a higher level didn't work.
