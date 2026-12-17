@@ -1,6 +1,6 @@
 # dstack
 
-Agent skills for software engineering. Each skill is one folder holding a `SKILL.md` in the [Agent Skills](https://agentskills.io) format, and works in Claude Code, Codex, Cursor and Antigravity. Every skill but `verify-this` and `cli-for-agents` runs only when you call it by name, so it loads into a session's context only when used.
+Agent skills for software engineering. Each skill is one folder holding a `SKILL.md` in the [Agent Skills](https://agentskills.io) format, and works in Claude Code, Codex, Cursor and Antigravity. Every skill runs only when you call it by name, so it loads into a session's context only when used.
 
 ## Skills
 
@@ -12,7 +12,7 @@ Agent skills for software engineering. Each skill is one folder holding a `SKILL
 | `arena`               | Runs parallel candidates at one task, picks a base, grafts the rest in                | [`pstack/arena`][p-arena]                                     | path: `$CLAUDE_CONFIG_DIR/rules/pstack-models.md` for `~/.claude/rules/pstack-models.md` |
 | `swarm`               | Fans out parallel workers over slices or races, one report                            | [`pstack/swarm`][p-swarm]                                     | path: `$CLAUDE_CONFIG_DIR/rules/pstack-models.md` for `~/.claude/rules/pstack-models.md` |
 | `interrogate`         | Sends adversaries to break a change; keeps only findings a run proves                 | [`pstack/interrogate`][p-interrogate]                         | none                                                                                     |
-| `verify-this`         | Proves or disproves one behaviour claim with before and after evidence                | [`cursor/verify-this`][c-verify-this]                         | none                                                                                     |
+| `verify-this`         | Proves or disproves one behaviour claim with before and after evidence                | [`cursor/verify-this`][c-verify-this]                         | call by name only                                                                        |
 | `benchmark-checklist` | Vets a performance number before it is reported                                       | [`pstack/benchmark-checklist`][p-benchmark-checklist]         | none                                                                                     |
 | `correct`             | Makes repeated agent mistakes impossible in the repository                            | [`pstack/correct`][p-correct]                                 | none                                                                                     |
 | `reflect`             | Turns a session's lessons into approved edits of skills                               | [`pstack/reflect`][p-reflect]                                 | none                                                                                     |
@@ -20,7 +20,7 @@ Agent skills for software engineering. Each skill is one folder holding a `SKILL
 | `bro`                 | Restates the agent's last answer plainly                                              | [`pstack/bro`][p-bro]                                         | none                                                                                     |
 | `ketchup`             | Catches the user up on what changed since their last message                          | [`pstack/ketchup`][p-ketchup]                                 | none                                                                                     |
 | `house-style`         | Conventions for comments, docs, compatibility, files and commits, with a comment pass | [`pstack/no-comments`][p-no-comments]                         | ours; comment pass adapted: one pass, flags code, fixes nothing                          |
-| `cli-for-agents`      | Designs or reviews CLIs that agents can run reliably                                  | [`cursor/cli-for-agents`][c-cli-for-agents]                   | none                                                                                     |
+| `cli-for-agents`      | Designs or reviews CLIs that agents can run reliably                                  | [`cursor/cli-for-agents`][c-cli-for-agents]                   | call by name only                                                                        |
 | `design-review`       | Renders, stresses and compares a visual interface before proposing changes            | none                                                          | ours                                                                                     |
 | `zig`                 | Reference for Zig master 0.18.0-dev, with `bin/zigdoc` to look up std                 | [langref][z-langref], [0.16][z-0.16] and [0.17][z-0.17] notes | ours, built on the Zig docs and std                                                      |
 
