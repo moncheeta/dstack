@@ -19,6 +19,7 @@ Agent skills for software engineering. Each skill is one folder holding a `SKILL
 | `unslop`              | Cuts AI tells from any writing                                                        | [`pstack/unslop`][p-unslop]                                   | none                                                                                     |
 | `deslop`              | Removes AI code slop from the branch's diff                                           | [`cursor/deslop`][c-deslop]                                   | none                                                                                     |
 | `bro`                 | Restates the agent's last answer plainly                                              | [`pstack/bro`][p-bro]                                         | none                                                                                     |
+| `ketchup`             | Catches the user up on what changed since their last message                          | [`pstack/ketchup`][p-ketchup]                                 | none                                                                                     |
 | `house-style`         | Conventions for comments, docs, compatibility, files and commits, with a comment pass | [`pstack/no-comments`][p-no-comments]                         | ours; comment pass adapted: one pass, flags code, fixes nothing                          |
 | `cli-for-agents`      | Designs or reviews CLIs that agents can run reliably                                  | [`cursor/cli-for-agents`][c-cli-for-agents]                   | none                                                                                     |
 | `design-review`       | Renders, stresses and compares a visual interface before proposing changes            | none                                                          | ours                                                                                     |
@@ -35,6 +36,7 @@ Agent skills for software engineering. Each skill is one folder holding a `SKILL
 [p-reflect]: https://github.com/backnotprop/pstack/tree/6bece8d512647b86e9767a82d5ce79814c8fcd32/skills/reflect
 [p-unslop]: https://github.com/backnotprop/pstack/tree/6bece8d512647b86e9767a82d5ce79814c8fcd32/skills/unslop
 [p-bro]: https://github.com/backnotprop/pstack/tree/6bece8d512647b86e9767a82d5ce79814c8fcd32/skills/bro
+[p-ketchup]: https://github.com/backnotprop/pstack/tree/6bece8d512647b86e9767a82d5ce79814c8fcd32/skills/ketchup
 [p-no-comments]: https://github.com/backnotprop/pstack/tree/6bece8d512647b86e9767a82d5ce79814c8fcd32/skills/no-comments
 [c-verify-this]: https://github.com/cursor/plugins/tree/21fd23b108e61ccfbc99f48a07a3168dbec8e052/cursor-team-kit/skills/verify-this
 [c-deslop]: https://github.com/cursor/plugins/tree/21fd23b108e61ccfbc99f48a07a3168dbec8e052/cursor-team-kit/skills/deslop
