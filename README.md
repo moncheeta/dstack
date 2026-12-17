@@ -1,6 +1,6 @@
 # dstack
 
-Agent skills for software engineering. Each skill is one folder holding a `SKILL.md` in the [Agent Skills](https://agentskills.io) format, and works in Claude Code, Codex, Cursor and Antigravity. Every skill but `verify-this`, `deslop` and `cli-for-agents` runs only when you call it by name, so it loads into a session's context only when used.
+Agent skills for software engineering. Each skill is one folder holding a `SKILL.md` in the [Agent Skills](https://agentskills.io) format, and works in Claude Code, Codex, Cursor and Antigravity. Every skill but `verify-this` and `cli-for-agents` runs only when you call it by name, so it loads into a session's context only when used.
 
 ## Skills
 
@@ -16,8 +16,7 @@ Agent skills for software engineering. Each skill is one folder holding a `SKILL
 | `benchmark-checklist` | Vets a performance number before it is reported                                       | [`pstack/benchmark-checklist`][p-benchmark-checklist]         | none                                                                                     |
 | `correct`             | Makes repeated agent mistakes impossible in the repository                            | [`pstack/correct`][p-correct]                                 | none                                                                                     |
 | `reflect`             | Turns a session's lessons into approved edits of skills                               | [`pstack/reflect`][p-reflect]                                 | none                                                                                     |
-| `unslop`              | Cuts AI tells from any writing                                                        | [`pstack/unslop`][p-unslop]                                   | none                                                                                     |
-| `deslop`              | Removes AI code slop from the branch's diff                                           | [`cursor/deslop`][c-deslop]                                   | none                                                                                     |
+| `deslop`              | Cuts AI slop from writing and from the branch's code                                  | [`pstack/unslop`][p-unslop] + [`cursor/deslop`][c-deslop]     | merged: both as written, as its two parts; call by name only                             |
 | `bro`                 | Restates the agent's last answer plainly                                              | [`pstack/bro`][p-bro]                                         | none                                                                                     |
 | `ketchup`             | Catches the user up on what changed since their last message                          | [`pstack/ketchup`][p-ketchup]                                 | none                                                                                     |
 | `house-style`         | Conventions for comments, docs, compatibility, files and commits, with a comment pass | [`pstack/no-comments`][p-no-comments]                         | ours; comment pass adapted: one pass, flags code, fixes nothing                          |
