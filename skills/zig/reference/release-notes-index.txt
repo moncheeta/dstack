@@ -1,0 +1,242 @@
+# Headings of the release notes as FILE:LINE:heading. Usage: grep -i TOPIC release-notes-index.txt, then read that file from that line.
+release-notes-0.17.txt:16:# 0.17.0 Release Notes
+release-notes-0.17.txt:51:## Table of Contents
+release-notes-0.17.txt:284:## Target Support
+release-notes-0.17.txt:397:### Tier System
+release-notes-0.17.txt:409:#### Tier 1
+release-notes-0.17.txt:423:#### Tier 2
+release-notes-0.17.txt:439:#### Tier 3
+release-notes-0.17.txt:451:#### Tier 4
+release-notes-0.17.txt:463:### Support Table
+release-notes-0.17.txt:1646:### OS Version Requirements
+release-notes-0.17.txt:1705:### Additional Platforms
+release-notes-0.17.txt:1862:## Language Changes
+release-notes-0.17.txt:1866:### Language Stability Progress
+release-notes-0.17.txt:1886:### @bitCast changes
+release-notes-0.17.txt:1976:### Formally Specified and Fuzzed Grammar
+release-notes-0.17.txt:1997:### C Translation Moving to External Package
+release-notes-0.17.txt:2067:### Added @backingInt and @fromBackingInt
+release-notes-0.17.txt:2134:### Added @SpirvType
+release-notes-0.17.txt:2204:### Array Multiplication Syntax Removed
+release-notes-0.17.txt:2239:### Added @divCeil
+release-notes-0.17.txt:2262:### @hasDecl Returns true Only for Public Declarations
+release-notes-0.17.txt:2297:### Allow Dereference and Coercion to Array Pointer of comptime Length Slices
+release-notes-0.17.txt:2312:### void{} Syntax Removed
+release-notes-0.17.txt:2320:### errdefer Capture Removed
+release-notes-0.17.txt:2350:### i0 Removed
+release-notes-0.17.txt:2360:### internal and link_once Global Linkage Removed
+release-notes-0.17.txt:2374:## Standard Library
+release-notes-0.17.txt:2402:### Deprecations
+release-notes-0.17.txt:2456:#### Potential containsAtLeastScalar Footgun
+release-notes-0.17.txt:2482:### StackFallbackAllocator Reworked and Renamed
+release-notes-0.17.txt:2527:### SafeAllocator Introduced
+release-notes-0.17.txt:2606:### ArrayList
+release-notes-0.17.txt:2639:#### ArrayList Pointer Stability
+release-notes-0.17.txt:2653:### debug.SafetyLock Gains Support for Shared Locking
+release-notes-0.17.txt:2664:### fmt.allocPrint moved to mem.Allocator
+release-notes-0.17.txt:2682:### Formatted Printing Enhancements
+release-notes-0.17.txt:2696:### std.zon.parse Reworked
+release-notes-0.17.txt:2755:### Rename bit_set Variants and Deprecate the Managed One
+release-notes-0.17.txt:2778:### Struct-Of-Arrays Style for std.lang.Type
+release-notes-0.17.txt:2807:### Rename lang.OptimizeMode to lang.Optimize
+release-notes-0.17.txt:2833:### lang.Optimize.runtimeSafety
+release-notes-0.17.txt:2843:### @import("builtin") Deprecations
+release-notes-0.17.txt:2864:### Handle Floats Correctly in mem.eql and mem.findDiff
+release-notes-0.17.txt:2886:### Decouple Uri and net.HostName
+release-notes-0.17.txt:2919:#36036
+release-notes-0.17.txt:2926:## Build System
+release-notes-0.17.txt:2962:### Separate the Maker Process from the Configurer Process
+release-notes-0.17.txt:2991:### Cache System Reworked
+release-notes-0.17.txt:3022:### Introduce the Concept of Configure Cache Poisoning
+release-notes-0.17.txt:3075:### findProgram
+release-notes-0.17.txt:3090:### findProgramLazy
+release-notes-0.17.txt:3121:### Run Step: Passthru Args
+release-notes-0.17.txt:3146:### Fmt Step: Options
+release-notes-0.17.txt:3168:### Step.Options: add addOptionPathDirectory
+release-notes-0.17.txt:3184:### Lazy Dependency Ergonomic Enhancements
+release-notes-0.17.txt:3204:### Removed Ability to Override Build Runner
+release-notes-0.17.txt:3215:### Package Management
+release-notes-0.17.txt:3263:#### Ability to Override Package Path
+release-notes-0.17.txt:3272:#### Global vs Local Fetching
+release-notes-0.17.txt:3289:### Slight Difference in PATH for DLL Arguments
+release-notes-0.17.txt:3300:### Build Server Protocol
+release-notes-0.17.txt:3339:## Compiler
+release-notes-0.17.txt:3343:### Incremental Compilation
+release-notes-0.17.txt:3370:### SPIR-V Backend
+release-notes-0.17.txt:3390:### aarch64 Backend
+release-notes-0.17.txt:3399:### loongarch Backend
+release-notes-0.17.txt:3410:### WebAssembly Backend
+release-notes-0.17.txt:3421:## Linker
+release-notes-0.17.txt:3425:### ELF
+release-notes-0.17.txt:3473:### COFF
+release-notes-0.17.txt:3520:### New Linker Testing Framework
+release-notes-0.17.txt:3562:### SPIR-V
+release-notes-0.17.txt:3572:## Fuzzer
+release-notes-0.17.txt:3583:## Bug Fixes
+release-notes-0.17.txt:3597:### This Release Contains Bugs
+release-notes-0.17.txt:3614:#### Notable Regressions
+release-notes-0.17.txt:3636:## Toolchain
+release-notes-0.17.txt:3640:### LLVM 22
+release-notes-0.17.txt:3649:#### Loop Vectorization Disabled to Work Around Regression
+release-notes-0.17.txt:3668:### musl 1.2.5
+release-notes-0.17.txt:3681:### glibc 2.44
+release-notes-0.17.txt:3689:### Linux 7.2 Headers
+release-notes-0.17.txt:3697:### macOS 27.0 Headers
+release-notes-0.17.txt:3705:### MinGW-w64
+release-notes-0.17.txt:3717:### NetBSD 11.0 libc
+release-notes-0.17.txt:3725:### OpenBSD 7.9 libc
+release-notes-0.17.txt:3733:### WASI libc
+release-notes-0.17.txt:3754:### zig libc
+release-notes-0.17.txt:3769:### zig cc
+release-notes-0.17.txt:3777:### zig objdump
+release-notes-0.17.txt:3931:### resinator
+release-notes-0.17.txt:3935:#### Windows Resource Compilation Moving to an External Package
+release-notes-0.17.txt:3951:### zig fmt
+release-notes-0.17.txt:3955:#### Added --complexity Flag
+release-notes-0.17.txt:4003:## Roadmap
+release-notes-0.17.txt:4031:## Thank You Contributors!
+release-notes-0.17.txt:4446:## Thank You Sponsors!
+release-notes-0.16.txt:16:# 0.16.0 Release Notes
+release-notes-0.16.txt:51:## Table of Contents
+release-notes-0.16.txt:334:## Target Support
+release-notes-0.16.txt:415:### Tier System
+release-notes-0.16.txt:427:#### Tier 1
+release-notes-0.16.txt:439:#### Tier 2
+release-notes-0.16.txt:455:#### Tier 3
+release-notes-0.16.txt:469:#### Tier 4
+release-notes-0.16.txt:481:### Support Table
+release-notes-0.16.txt:1559:### OS Version Requirements
+release-notes-0.16.txt:1618:### Additional Platforms
+release-notes-0.16.txt:1753:## Language Changes
+release-notes-0.16.txt:1757:### switch
+release-notes-0.16.txt:1808:### Equality Comparisons on Packed Unions
+release-notes-0.16.txt:1817:### @cImport Moving to Build System
+release-notes-0.16.txt:1846:#include <stdio.h>
+release-notes-0.16.txt:1847:#include <math.h>
+release-notes-0.16.txt:1848:#include <time.h>
+release-notes-0.16.txt:1849:#include <stdlib.h>
+release-notes-0.16.txt:1850:#include <epoxy/gl.h>
+release-notes-0.16.txt:1851:#include <GLFW/glfw3.h>
+release-notes-0.16.txt:1897:### @Type Replaced with Individual Type-Creating Builtin Functions
+release-notes-0.16.txt:1955:#### Enum Literal
+release-notes-0.16.txt:1970:#### Integer
+release-notes-0.16.txt:1985:#### Tuple
+release-notes-0.16.txt:2019:#### Pointer
+release-notes-0.16.txt:2063:#### Function
+release-notes-0.16.txt:2104:#### Struct
+release-notes-0.16.txt:2152:#### Union
+release-notes-0.16.txt:2186:#### Enum
+release-notes-0.16.txt:2217:#### Float
+release-notes-0.16.txt:2221:#### Array
+release-notes-0.16.txt:2234:#### Opaque
+release-notes-0.16.txt:2238:#### Optional
+release-notes-0.16.txt:2242:#### Error Union
+release-notes-0.16.txt:2246:#### Error Set
+release-notes-0.16.txt:2253:### Allow Small Integer Types to Coerce to Floats
+release-notes-0.16.txt:2283:### Forbid Runtime Vector Indexes
+release-notes-0.16.txt:2311:### Vectors and Arrays No Longer Support In-Memory Coercion
+release-notes-0.16.txt:2321:### Forbid Trivial Local Address Returned from Functions
+release-notes-0.16.txt:2378:### Unary Float Builtins Forward Result Type
+release-notes-0.16.txt:2414:### @floor, @ceil, @round, @trunc Conversion to Integers
+release-notes-0.16.txt:2452:### Forbid Unused Bits in Packed Unions
+release-notes-0.16.txt:2491:### Forbid Pointers in Packed Structs and Unions
+release-notes-0.16.txt:2511:### Allow Explicit Backing Integers on Packed Unions
+release-notes-0.16.txt:2561:### Forbid Enum and Packed Types with Implicit Backing Types in Extern Contexts
+release-notes-0.16.txt:2638:### Lazy Field Analysis
+release-notes-0.16.txt:2659:### Pointers to Comptime-Only Types Are No Longer Comptime-Only
+release-notes-0.16.txt:2684:### Explicitly-Aligned Pointer Types Now Distinct from Naturally-Aligned Pointer Types
+release-notes-0.16.txt:2706:### Simplified Dependency Loop Rules
+release-notes-0.16.txt:2721:### Zero-bit Tuple Fields No Longer Implicitly comptime
+release-notes-0.16.txt:2770:## Standard Library
+release-notes-0.16.txt:2839:### I/O as an Interface
+release-notes-0.16.txt:2991:#### Future
+release-notes-0.16.txt:3054:#### Group
+release-notes-0.16.txt:3112:#### Cancelation
+release-notes-0.16.txt:3189:#### Batch
+release-notes-0.16.txt:3234:#### Sync Primitives
+release-notes-0.16.txt:3270:#### Entropy
+release-notes-0.16.txt:3372:#### Time
+release-notes-0.16.txt:3395:#### File System
+release-notes-0.16.txt:3645:#### Networking
+release-notes-0.16.txt:3657:#### Process
+release-notes-0.16.txt:3711:#### File.MemoryMap
+release-notes-0.16.txt:3729:#### posix and os.windows removals
+release-notes-0.16.txt:3751:### heap.ArenaAllocator Becomes Thread-Safe and Lock-Free
+release-notes-0.16.txt:3771:### heap.ThreadSafe Allocator Removed
+release-notes-0.16.txt:3785:### Add Deflate Compression, Simplify Decompression
+release-notes-0.16.txt:3812:#### Zlib Comparison
+release-notes-0.16.txt:3899:### Expanded target support for segfault handling/unwinding
+release-notes-0.16.txt:3922:### Removal of ucontext_t and related types/functions
+release-notes-0.16.txt:3948:### Debug Information Reworked
+release-notes-0.16.txt:4045:### Inter-Process Progress Reporting for Windows
+release-notes-0.16.txt:4055:### Windows Networking Without ws2_32.dll
+release-notes-0.16.txt:4071:### Completed Migration to NtDll
+release-notes-0.16.txt:4109:### "Juicy Main"
+release-notes-0.16.txt:4202:### Environment Variables and Process Arguments Become Non-Global
+release-notes-0.16.txt:4296:### mem: introduce cut functions; rename "index of" to "find"
+release-notes-0.16.txt:4322:### Selectively Walking Directory Trees
+release-notes-0.16.txt:4363:### fs.path Windows Paths
+release-notes-0.16.txt:4384:### fs.path.relative Became Pure
+release-notes-0.16.txt:4414:### File.Stat: Make Access Time Optional
+release-notes-0.16.txt:4468:### "Preopens"
+release-notes-0.16.txt:4493:### Atomic/Temporary Files
+release-notes-0.16.txt:4557:### Memory Locking and Protection API Moved to process
+release-notes-0.16.txt:4595:### Current Directory API Renamed
+release-notes-0.16.txt:4622:### Migration to "Unmanaged" Containers
+release-notes-0.16.txt:4653:### PriorityDequeue
+release-notes-0.16.txt:4691:### PriorityQueue
+release-notes-0.16.txt:4743:### Thread.Pool Removed
+release-notes-0.16.txt:4809:### Remove builtin.subsystem
+release-notes-0.16.txt:4825:### Move Target.SubSystem to zig.Subsystem and update field names
+release-notes-0.16.txt:4836:### Io: delete GenericReader, AnyReader, FixedBufferStream
+release-notes-0.16.txt:4888:### Replace {D} format specifier with Io.Duration format method
+release-notes-0.16.txt:4912:### fs.getAppDataDir Removed
+release-notes-0.16.txt:4923:### Io.Writer.Allocating Alignment Field
+release-notes-0.16.txt:4937:### fs.Dir.readFileAlloc
+release-notes-0.16.txt:4958:### fs.File.readToEndAlloc
+release-notes-0.16.txt:4976:### std.crypto: add AES-SIV and AES-GCM-SIV
+release-notes-0.16.txt:4988:### std.crypto: add Ascon-AEAD, Ascon-Hash, Ascon-CHash
+release-notes-0.16.txt:5004:## Build System
+release-notes-0.16.txt:5015:### Ability to Override Packages Locally
+release-notes-0.16.txt:5064:### Fetch Packages Into Project-Local Directory
+release-notes-0.16.txt:5093:### Unit Test Timeouts
+release-notes-0.16.txt:5129:### Added --error-style Flag
+release-notes-0.16.txt:5157:### Added --multiline-errors Flag
+release-notes-0.16.txt:5189:### Temporary Files API
+release-notes-0.16.txt:5232:## Compiler
+release-notes-0.16.txt:5236:### C Translation
+release-notes-0.16.txt:5255:### LLVM Backend
+release-notes-0.16.txt:5291:### Reworked Byval Syntax Lowering
+release-notes-0.16.txt:5314:### Reworked Type Resolution
+release-notes-0.16.txt:5396:### Incremental Compilation
+release-notes-0.16.txt:5455:### x86 Backend
+release-notes-0.16.txt:5472:### aarch64 Backend
+release-notes-0.16.txt:5483:### WebAssembly Backend
+release-notes-0.16.txt:5492:### Generating Import Libraries from .def Files Without LLVM
+release-notes-0.16.txt:5507:### Improved Code Generation of For Loop Safety Checks
+release-notes-0.16.txt:5517:## Linker
+release-notes-0.16.txt:5521:### New ELF Linker
+release-notes-0.16.txt:5559:## Fuzzer
+release-notes-0.16.txt:5563:### Smith
+release-notes-0.16.txt:5645:### Multiprocess Fuzzing
+release-notes-0.16.txt:5654:### Fuzzing Infinite Mode
+release-notes-0.16.txt:5664:### Crash Dumps
+release-notes-0.16.txt:5675:### Numerous bugs found and fixed with the help of an AST smith
+release-notes-0.16.txt:5699:## Bug Fixes
+release-notes-0.16.txt:5714:### This Release Contains Bugs
+release-notes-0.16.txt:5734:## Toolchain
+release-notes-0.16.txt:5738:### LLVM 21
+release-notes-0.16.txt:5747:#### Loop Vectorization Disabled to Work Around Regression
+release-notes-0.16.txt:5767:### musl 1.2.5
+release-notes-0.16.txt:5786:### glibc 2.43
+release-notes-0.16.txt:5794:### Linux 6.19 Headers
+release-notes-0.16.txt:5802:### macOS 26.4 Headers
+release-notes-0.16.txt:5810:### MinGW-w64
+release-notes-0.16.txt:5823:### FreeBSD 15.0 libc
+release-notes-0.16.txt:5831:### WASI libc
+release-notes-0.16.txt:5846:### zig libc
+release-notes-0.16.txt:5859:### zig cc
+release-notes-0.16.txt:5869:### Support dynamically-linked OpenBSD libc when cross-compiling
+release-notes-0.16.txt:5881:## Roadmap
+release-notes-0.16.txt:5906:## Thank You Contributors!
+release-notes-0.16.txt:6405:## Thank You Sponsors!

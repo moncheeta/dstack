@@ -1,0 +1,440 @@
+# Headings of langref-master.txt (Zig master, 0.18.0-dev) as LINE:heading. Usage: grep -i TOPIC langref-index.txt, then read langref-master.txt from that line (next heading's line = end).
+1:# Zig Language Reference
+732:## Introduction
+760:## Zig Standard Library
+777:## Hello World
+841:## Comments
+874:### Doc Comments
+945:### Top-Level Doc Comments
+967:## Namespace
+980:## Identifiers
+986:### String Identifier Syntax
+1009:## Values
+1101:### Primitive Types
+1158:### Primitive Values
+1173:### String Literals and Unicode Code Point Literals
+1244:#### Escape Sequences
+1267:#### Multiline String Literals
+1293:### Assignment
+1380:#### undefined
+1415:#### Destructuring
+1512:## Zig Test
+1589:### Test Declarations
+1614:#### Doctests
+1625:### Test Failure
+1663:### Skip Tests
+1691:### Report Memory Leaks
+1755:### Detecting Test Build
+1785:### Test Output and Logging
+1789:### The Testing Namespace
+1833:### Test Tool Documentation
+1838:## Variables
+1857:### Namespace Level Variables
+1926:### Locally-Scoped Global Variables
+1960:### Thread Local Variables
+2003:### Local Variables
+2051:## Integers
+2053:### Integer Literals
+2071:### Runtime Integer Values
+2106:## Floats
+2122:### Float Literals
+2161:### Floating Point Operations
+2224:## Operators
+2229:### Table of Operators
+2827:### Precedence
+3014:## Arrays
+3143:### Multidimensional Arrays
+3190:### Sentinel-Terminated Arrays
+3235:### Destructuring Arrays
+3278:## Vectors
+3394:### Relationship with Arrays
+3403:### Destructuring Vectors
+3443:## Pointers
+3775:### volatile
+3806:### Alignment
+3962:### allowzero
+3994:### Sentinel-Terminated Pointers
+4042:## Slices
+4206:### Slicing by Length
+4248:### Sentinel-Terminated Slices
+4369:## struct
+4512:### Default Field Values
+4545:#### Faulty Default Field Values
+4637:### extern struct
+4654:### bitpack struct
+5062:### Struct Naming
+5107:### Anonymous Struct Literals
+5177:### Tuples
+5223:#### Destructuring Tuples
+5308:## enum
+5464:### extern enum
+5515:### Enum Literals
+5559:### Non-exhaustive enum
+5607:## union
+5698:### Tagged union
+5899:### extern union
+5908:### bitpack union
+5950:### Anonymous Union Literals
+5987:## opaque
+6034:## Blocks
+6098:### Shadowing
+6156:### Empty Blocks
+6181:## switch
+6327:### Exhaustive Switching
+6366:### Switching with Enum Literals
+6403:### Switching on Errors
+6475:### Labeled switch
+6632:### Inline Switch Prongs
+6816:## while
+6975:### Labeled while
+7011:### while with Optionals
+7073:### while with Error Unions
+7117:### inline while
+7176:## for
+7290:### Labeled for
+7335:### inline for
+7394:## if
+7485:### if with Optionals
+7594:## defer
+7699:## unreachable
+7707:### Basics
+7764:### At Compile-Time
+7804:## noreturn
+7870:## Functions
+7952:### Pass-by-value Parameters
+7998:### Function Parameter Type Inference
+8031:### inline fn
+8071:#### Inline Is Not A Hint
+8089:### Function Reflection
+8115:## Errors
+8117:### Error Set Type
+8223:#### The Global Error Set
+8237:### Error Union Type
+8317:#### catch
+8354:#### try
+8452:#### errdefer
+8541:#### Merging Error Sets
+8595:#### Inferred Error Sets
+8649:### Error Return Traces
+8835:#### Implementation Details
+8879:## Optionals
+8995:### Optional Type
+9026:### null
+9037:### Optional Pointers
+9078:## Casting
+9086:### Type Coercion
+9129:#### Type Coercion: Stricter Qualification
+9190:#### Type Coercion: Integer and Float Widening
+9239:#### Type Coercion: Int to Float
+9298:#### Type Coercion: Float to Int
+9327:#### Type Coercion: Slices, Arrays and Pointers
+9431:#### Type Coercion: Optionals
+9485:#### Type Coercion: Error Unions
+9514:#### Type Coercion: Compile-Time Known Numbers
+9541:#### Type Coercion: Unions and Enums
+9614:#### Type Coercion: undefined
+9618:#### Type Coercion: Tuples to Arrays
+9645:### Explicit Casts
+9687:### Peer Type Resolution
+9857:## Zero Bit Types
+9902:### void
+10003:## Result Location Semantics
+10021:### Result Types
+10080:### Result Locations
+10163:## comptime
+10169:### Introducing the Compile-Time Concept
+10171:#### Compile-Time Parameters
+10318:#### Compile-Time Variables
+10428:#### Compile-Time Expressions
+10674:### Generic Data Structures
+10731:### Case Study: print in Zig
+10974:## Assembly
+11097:### Output Constraints
+11109:### Input Constraints
+11121:### Clobbers
+11132:### Global Assembly
+11175:## Atomics
+11193:## Async Functions
+11200:## Builtin Functions
+11206:### @addrSpaceCast
+11218:### @addWithOverflow
+11226:### @alignCast
+11238:### @alignOf
+11262:### @as
+11271:### @atomicLoad
+11294:### @atomicRmw
+11320:### @atomicStore
+11343:### @backingInt
+11360:### @bitCast
+11407:### @bitOffsetOf
+11423:### @bitSizeOf
+11442:### @branchHint
+11454:### @breakpoint
+11470:### @mulAdd
+11481:### @byteSwap
+11501:### @bitReverse
+11514:### @offsetOf
+11526:### @call
+11595:### @clz
+11619:### @cmpxchgStrong
+11663:### @cmpxchgWeak
+11708:### @compileError
+11721:### @compileLog
+11775:### @constCast
+11783:### @ctz
+11807:### @cVaArg
+11823:### @cVaCopy
+11839:### @cVaEnd
+11855:### @cVaStart
+11871:### @divExact
+11894:### @divFloor
+11918:### @divTrunc
+11942:### @divCeil
+11965:### @embedFile
+11983:### @enumFromInt
+12003:### @errorFromInt
+12021:### @errorName
+12034:### @errorReturnTrace
+12044:### @errorCast
+12054:### @export
+12127:### @extern
+12140:### @field
+12189:### @fieldParentPtr
+12201:### @FieldType
+12209:### @floatCast
+12218:### @floatFromInt
+12229:### @frameAddress
+12243:### @fromBackingInt
+12264:### @hasDecl
+12324:### @hasField
+12340:### @import
+12376:### @inComptime
+12390:### @intCast
+12448:### @intFromBool
+12457:### @intFromEnum
+12472:### @intFromError
+12495:### @intFromFloat
+12515:### @intFromPtr
+12528:### @max
+12544:### @memcpy
+12569:### @memset
+12585:### @memmove
+12609:### @min
+12625:### @wasmMemorySize
+12642:### @wasmMemoryGrow
+12686:### @mod
+12706:### @mulWithOverflow
+12714:### @panic
+12736:### @popCount
+12757:### @prefetch
+12774:### @ptrCast
+12797:### @ptrFromInt
+12815:### @rem
+12835:### @returnAddress
+12850:### @select
+12862:### @setEvalBranchQuota
+12925:### @setFloatMode
+12962:### @setRuntimeSafety
+13030:### @shlExact
+13054:### @shlWithOverflow
+13071:### @shrExact
+13089:### @shuffle
+13157:### @sizeOf
+13180:### @splat
+13235:### @reduce
+13294:### @src
+13332:### @sqrt
+13343:### @sin
+13354:### @cos
+13365:### @tan
+13376:### @exp
+13387:### @exp2
+13398:### @log
+13409:### @log2
+13420:### @log10
+13431:### @abs
+13445:### @floor
+13461:### @ceil
+13477:### @trunc
+13493:### @round
+13532:### @subWithOverflow
+13540:### @tagName
+13550:### @This
+13596:### @trap
+13612:### @truncate
+13650:### @EnumLiteral
+13658:### @Int
+13668:### @Tuple
+13676:### @Pointer
+13689:### @Fn
+13702:### @Struct
+13716:### @Union
+13731:### @Enum
+13744:### @SpirvType
+13760:### @typeInfo
+13776:### @typeName
+13787:### @TypeOf
+13826:### @unionInit
+13837:### @Vector
+13845:### @volatileCast
+13853:### @workGroupId
+13861:### @workGroupSize
+13869:### @workItemId
+13877:## Optimization Mode
+13923:### debug
+13942:### fast
+13961:### safe
+13980:### small
+14007:## Single Threaded Builds
+14020:## Illegal Behavior
+14084:### Reaching Unreachable Code
+14152:### Index out of Bounds
+14219:### Cast Negative Number to Unsigned Integer
+14285:### Cast Truncates Data
+14351:### Integer Overflow
+14353:#### Default Operations
+14435:#### Standard Library Math Functions
+14490:#### Builtin Overflow Functions
+14530:#### Wrapping Operations
+14568:### Exact Left Shift Overflow
+14631:### Exact Right Shift Overflow
+14694:### Division by Zero
+14760:### Remainder Division by Zero
+14826:### Exact Division Remainder
+14892:### Attempt to Unwrap Null
+14987:### Attempt to Unwrap Error
+15101:### Invalid Error Code
+15164:### Invalid Enum Cast
+15247:### Invalid Error Set Cast
+15329:### Incorrect Pointer Alignment
+15399:### Wrong Union Field Access
+15555:### Out of Bounds Float to Integer Cast
+15620:### Pointer Cast Invalid Null
+15686:## Memory
+15745:### Choosing an Allocator
+15825:### Where are the bytes?
+15895:### Heap Allocation Failure
+15933:### Recursion
+15946:### Lifetime and Ownership
+15970:## Compile Variables
+16135:## Compilation Model
+16156:### Source File Structs
+16186:### File and Declaration Discovery
+16246:### Special Root Declarations
+16253:#### Entry Point
+16323:#### Standard Library Options
+16358:#### Panic Handler
+16399:## Zig Build System
+16441:## C
+16448:### C Type Primitives
+16478:### C Translation CLI
+16484:#### Command line flags
+16507:#### Using -target and -cflags
+16551:### Translation failures
+16580:### C Pointers
+16621:### C Variadic Functions
+16698:### Exporting a C Library
+16790:### Mixing Object Files
+16875:## WebAssembly
+16879:### Freestanding
+16925:### WASI
+16992:## Targets
+17018:## Style Guide
+17025:### Avoid Redundancy in Names
+17049:### Avoid Redundant Names in Fully-Qualified Namespaces
+17091:### Refrain from Underscore Prefixes
+17118:### Whitespace
+17132:### Names
+17171:### Examples
+17222:### Doc Comment Guidance
+17232:## Source Encoding
+17256:## Keyword Reference
+17630:## Appendix
+17632:### Grammar
+17637:# This grammar is intended to be LL(k) at the token level.
+17638:# In other words, whenever the parser is required to make a choice it must be
+17639:# able to choose "correctly" with constant token lookahead. This means that the
+17640:# handwritten recursive descent parser for this grammar can be implemented with
+17641:# worst-case linear run time rather than worst-case exponential runtime.
+17643:# To ensure this property is upheld, care must be taken to avoid requiring
+17644:# unbounded token lookahead in the grammar. To illustrate this, consider the
+17645:# following examples requiring unbounded lookahead:
+17647:# This is rather subtle as it looks fine at first glance:
+17649:# SingleAssignExpr <- Expr (AssignOp Expr)?
+17651:# Consider the case where the AssignOp token matches but Expr after it does
+17652:# not match. The parser would attempt to parse the Expr after the AssignOp,
+17653:# fail, then backtrack and succeed the SingleAssignExpr rule matching only
+17654:# the first Expr. This is an example of unbounded lookahead. The rule must
+17655:# be rewritten so that if the AssignOp token is not followed by an Expr the
+17656:# whole SingleAssignExpr rule fails to match:
+17658:# SingleAssignExpr <- Expr (AssignOp Expr / !AssignOp)
+17660:# The pattern is similar for e.g. the * operator. The following rule requires
+17661:# unbounded lookahead:
+17663:# BoolOrExpr <- BoolAndExpr (OrOp BoolAndExpr)*
+17665:# and can be fixed to require only bounded lookahead by adding a !OrOp:
+17667:# BoolOrExpr <- BoolAndExpr (OrOp BoolAndExpr)* !OrOp
+17669:# Note also that the negative lookahead added with the ! operator must always be
+17670:# for a constant maximum number of tokens.
+17672:# See this paper for analysis of how LL(k) grammars relate to PEGs:
+17673:# https://arxiv.org/abs/1304.3177
+17677:# *** Top level ***
+17712:# *** Block Level ***
+17756:# An assignment or a destructure whose LHS are all lvalue expressions or variable declarations.
+17759:# *** Expression Level ***
+17761:# An assignment or a destructure whose LHS are all lvalue expressions.
+17873:# *** Assembly ***
+17886:# *** Helper grammar ***
+17899:# Fn specific
+17908:# Control flow prefixes
+17915:# Payloads
+17924:# Switch specific
+17933:# For specific
+17938:# Operators
+18041:# Forbid more than one align or addrspace pointer modifier since these
+18042:# modifiers contain sub-expressions. This allows for a simpler AST data layout.
+18043:# Allow duplicate single-token modifiers (allowzero/const/volatile) in the grammar
+18044:# to avoid the combinatorial explosion of grammar rules necessary to forbid duplicates
+18045:# while permitting arbitrary order. A compile error for duplicates single-token modifiers
+18046:# is emitted during "AstGen" after parsing is complete.
+18082:# Ptr specific
+18091:# ContainerType specific
+18100:# Alignment
+18105:# Lists
+18124:# *** Tokens ***
+18126:# https://en.wikipedia.org/wiki/Byte_order_mark
+18129:# Unfortunately, there is not a standard way to match the start of the file in PEG.
+18130:# This rule definition is compatible with the original peg(1) tool but is not
+18131:# portable. It is however trivial to implement an equivalent rule in hand written
+18132:# parsers and other PEG tooling should have similar mechanisms.
+18150:# From https://lemire.me/blog/2018/05/09/how-quickly-can-you-check-that-a-string-is-valid-unicode-utf-8/
+18151:# First Byte      Second Byte     Third Byte      Fourth Byte
+18152:# [0x00,0x7F]
+18153:# [0xC2,0xDF]     [0x80,0xBF]
+18154:#    0xE0         [0xA0,0xBF]     [0x80,0xBF]
+18155:# [0xE1,0xEC]     [0x80,0xBF]     [0x80,0xBF]
+18156:#    0xED         [0x80,0x9F]     [0x80,0xBF]
+18157:# [0xEE,0xEF]     [0x80,0xBF]     [0x80,0xBF]
+18158:#    0xF0         [0x90,0xBF]     [0x80,0xBF]     [0x80,0xBF]
+18159:# [0xF1,0xF3]     [0x80,0xBF]     [0x80,0xBF]     [0x80,0xBF]
+18160:#    0xF4         [0x80,0x8F]     [0x80,0xBF]     [0x80,0xBF]
+18172:# Exclude \177 which is DEL
+18176:# XXX: the Zig tokenizer doesn't yet perform UTF-8 validation
+18177:# When the tokenizer is fixed, switch back to these definitions
+18178:# that forbid invalid UTF-8:
+18180:# char_char
+18181:#     <- multibyte_utf8
+18182:#      / "\\\\"
+18183:#      / "\\'"
+18184:#      / !['] non_control_ascii
+18185:# string_char
+18186:#     <- multibyte_utf8
+18187:#      / '\\\\'
+18188:#      / '\\"'
+18189:#      / !["] non_control_ascii
+18202:# We forbid same-line doc comments to disambiguate the mapping to e.g. struct
+18203:# fields for documentation generation tooling.
+18210:# This uses a positive lookahead rather than consuming input to make e.g.
+18211:# the newline terminating a multiline string literal or doc comment visible
+18212:# to the pre_op_white non-terminal.
+18363:#### Operator Precedence Flowchart
+18400:### Zen

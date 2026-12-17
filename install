@@ -1,0 +1,128 @@
+#!/bin/sh
+set -eu
+
+usage() {
+	cat <<'EOF'
+Usage: install [-u] [--skills DIR]... [--skip NAME]... [HARNESS]...
+
+Links each skill folder into the user skill directories of the named
+harnesses: claude, codex, cursor, antigravity. The default is all four.
+
+  -u, --uninstall  remove the links this script made
+  --skills DIR     link the skills in DIR, repeatable (default: skills/ here)
+  --skip NAME      leave out skill NAME, repeatable
+
+Examples:
+  ./install
+  ./install claude codex
+  ./install --skip zig
+  ./install -u
+EOF
+}
+
+nl='
+'
+here=$(cd "$(dirname "$0")" && pwd -P)
+mode=install
+roots=
+skips=
+harnesses=
+
+while [ $# -gt 0 ]; do
+	case $1 in
+	-u | --uninstall) mode=uninstall ;;
+	--skills)
+		[ $# -ge 2 ] || { usage >&2; exit 2; }
+		roots="$roots$(cd "$2" && pwd -P)$nl"
+		shift
+		;;
+	--skip)
+		[ $# -ge 2 ] || { usage >&2; exit 2; }
+		skips="$skips$2$nl"
+		shift
+		;;
+	claude | codex | cursor | antigravity) harnesses="$harnesses$1$nl" ;;
+	-h | --help) usage; exit 0 ;;
+	*) echo "install: unknown argument: $1" >&2; usage >&2; exit 2 ;;
+	esac
+	shift
+done
+
+[ -n "$roots" ] || roots="$here/skills$nl"
+[ -n "$harnesses" ] || harnesses="claude${nl}codex${nl}cursor${nl}antigravity$nl"
+
+dirs_for() {
+	case $1 in
+	claude) echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills" ;;
+	codex | cursor) echo "$HOME/.agents/skills" ;;
+	antigravity) printf '%s\n%s\n' "$HOME/.agents/skills" "$HOME/.gemini/config/skills" ;;
+	esac
+}
+
+has_line() {
+	case "$nl$1" in *"$nl$2$nl"*) return 0 ;; esac
+	return 1
+}
+
+IFS=$nl
+skills=
+names=
+for root in $roots; do
+	for md in "$root"/*/SKILL.md; do
+		[ -f "$md" ] || continue
+		dir=${md%/SKILL.md}
+		name=${dir##*/}
+		has_line "$skips" "$name" && continue
+		if has_line "$names" "$name"; then
+			echo "install: skill $name is in more than one --skills directory" >&2
+			exit 1
+		fi
+		names="$names$name$nl"
+		skills="$skills$dir$nl"
+	done
+done
+
+targets=
+for h in $harnesses; do
+	for d in $(dirs_for "$h"); do
+		has_line "$targets" "$d" || targets="$targets$d$nl"
+	done
+done
+
+ours() {
+	for root in $roots; do
+		case $1 in "$root"/*) return 0 ;; esac
+	done
+	return 1
+}
+
+status=0
+for t in $targets; do
+	[ "$mode" = uninstall ] && [ ! -d "$t" ] && continue
+	mkdir -p "$t"
+	removed=0
+	for link in "$t"/*; do
+		[ -L "$link" ] || continue
+		dest=$(readlink "$link")
+		ours "$dest" || continue
+		if [ "$mode" = uninstall ] || [ ! -f "$dest/SKILL.md" ] || ! has_line "$skills" "$dest"; then
+			rm "$link"
+			removed=$((removed + 1))
+		fi
+	done
+	linked=0
+	if [ "$mode" = install ]; then
+		for dir in $skills; do
+			link="$t/${dir##*/}"
+			if { [ -e "$link" ] || [ -L "$link" ]; } && ! { [ -L "$link" ] && ours "$(readlink "$link")"; }; then
+				echo "install: $link exists and is not ours; left alone" >&2
+				status=1
+				continue
+			fi
+			ln -sfn "$dir" "$link"
+			linked=$((linked + 1))
+		done
+	fi
+	echo "$t: $linked linked, $removed removed"
+done
+exit $status

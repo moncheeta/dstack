@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+
+"""zigdoc - look up Zig standard library declarations from the installed source.
+
+Usage:
+  zigdoc std.Io.Dir.createFileAtomic   signature + doc comment of a declaration
+  zigdoc std.Io.Dir                    for a namespace/type: its doc, fields and pub members
+  zigdoc -s REGEX [-i]                 search every pub decl name in std (file:line: Qual.name: signature)
+  zigdoc --gen-decls                   print every pub decl (used to regenerate reference/std-decls.txt)
+
+Options:
+  --std DIR    std source dir (default: $ZIG_STD_DIR, else `zig env` std_dir, else /usr/lib/zig/std)
+  -n           do not list members of a container
+  -i           case-insensitive search (with -s)
+  -a           with -s: also match against the full qualified name, not just the last segment
+
+Resolution follows `pub const X = @import("file.zig")`, `@import(...).Y`, dotted aliases
+(`pub const BitStackUnmanaged = BitStack.Unmanaged;`), `struct {...}` containers, and type-returning
+functions (`fn ArrayList(T) type { return array_list.Aligned(T, null); }`), so names like
+`std.ArrayList.append` and `std.Io.Writer.Allocating.init` resolve. It cannot descend into
+fields of *values* (e.g. `std.base64.standard.Encoder`; look up the type
+`std.base64.Base64Encoder` instead). Anything it cannot resolve is reported; fall back to
+`zigdoc -s` or grep.
+"""
+import os
+import re
+import signal
+import subprocess
+import sys
+
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+
+DECL_RE = re.compile(
+    r'^\s*(?P<pub>pub\s+)?(?:(?:inline|noinline|export|threadlocal)\s+|extern\s+(?:"[^"]*"\s+)?)*'
+    r'(?P<kind>fn|const|var)\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*|@"[^"]*")'
+)
+CONTAINER_RE = re.compile(
+    r'=\s*(?:extern\s+|packed\s+|bitpack\s+)?(?:struct|union|enum|opaque)\b[^=]*\{\s*$'
+)
+RETURN_CONTAINER_RE = re.compile(
+    r'^\s*return\s+(?:extern\s+|packed\s+|bitpack\s+)?(?:struct|union|enum|opaque)\b[^;]*\{\s*$'
+)
+FIELD_RE = re.compile(r'^\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*|@"[^"]*")\s*:\s*[^:]')
+NOT_FIELD = {"pub", "const", "var", "fn", "test", "comptime", "return", "try", "if",
+             "else", "switch", "while", "for", "defer", "errdefer", "break", "continue"}
+
+
+def std_dir_default():
+    env = os.environ.get("ZIG_STD_DIR")
+    if env:
+        return env
+    try:
+        out = subprocess.run(["zig", "env"], capture_output=True, text=True, timeout=20).stdout
+        m = re.search(r'\.std_dir\s*=\s*"([^"]+)"|"std_dir"\s*:\s*"([^"]+)"', out)
+        if m:
+            return m.group(1) or m.group(2)
+    except Exception:
+        pass
+    return "/usr/lib/zig/std"
+
+
+def sanitize(line, keep_strings=False):
+    """Strip comments, string and char literal contents so braces can be counted."""
+    s = line.lstrip()
+    if s.startswith("\\\\"):
+        return ""
+    out = []
+    i, n = 0, len(line)
+    while i < n:
+        c = line[i]
+        if c == "/" and i + 1 < n and line[i + 1] == "/":
+            break
+        if c == '"':
+            j = i + 1
+            while j < n and line[j] != '"':
+                j += 2 if line[j] == "\\" else 1
+            out.append(line[i:j + 1] if keep_strings else '""')
+            i = j + 1
+            continue
+        if c == "'":
+            j = i + 1
+            while j < n and line[j] != "'":
+                j += 2 if line[j] == "\\" else 1
+            out.append("'_'")
+            i = j + 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+class ZFile:
+    cache = {}
+
+    def __init__(self, path):
+        self.path = path
+        with open(path, encoding="utf-8", errors="replace") as f:
+            self.lines = f.read().split("\n")
+        self.san = [sanitize(l) for l in self.lines]
+        self.depth = []  # brace depth before each line
+        self.pdepth = []  # paren/bracket depth before each line
+        d = p = 0
+        for s in self.san:
+            self.depth.append(d)
+            self.pdepth.append(p)
+            d += s.count("{") - s.count("}")
+            p += s.count("(") + s.count("[") - s.count(")") - s.count("]")
+        self.depth.append(d)
+        self.pdepth.append(p)
+
+    @classmethod
+    def get(cls, path):
+        path = os.path.normpath(path)
+        if path not in cls.cache:
+            cls.cache[path] = ZFile(path)
+        return cls.cache[path]
+
+    def block_end(self, i):
+        """Given line i that opens a block, return index of the line where it closes."""
+        inner = self.depth[i] + 1
+        for j in range(i + 1, len(self.lines)):
+            if self.depth[j + 1] < inner:
+                return j
+        return len(self.lines) - 1
+
+
+class Container:
+    def __init__(self, zf, start, end, inner, name):
+        self.zf, self.start, self.end, self.inner, self.name = zf, start, end, inner, name
+
+    def decls(self, pub_only=False):
+        zf = self.zf
+        for k in range(self.start, self.end + 1):
+            if zf.depth[k] != self.inner:
+                continue
+            m = DECL_RE.match(zf.san[k])
+            if m and (m.group("pub") or not pub_only):
+                yield k, m
+
+    def find(self, name, pub_only=False):
+        best = None
+        for k, m in self.decls():
+            if m.group("name") == name:
+                if m.group("pub"):
+                    return k, m
+                best = best or (k, m)
+        return None if pub_only else best
+
+    def fields(self):
+        zf = self.zf
+        for k in range(self.start, self.end + 1):
+            if zf.depth[k] != self.inner or zf.pdepth[k] != 0:
+                continue
+            s = zf.san[k]
+            m = FIELD_RE.match(s)
+            if m and m.group("name") not in NOT_FIELD and not DECL_RE.match(s):
+                yield k, zf.lines[k].strip()
+
+
+def file_container(zf, name):
+    return Container(zf, 0, len(zf.lines) - 1, 0, name)
+
+
+def doc_comment(zf, k):
+    out = []
+    j = k - 1
+    while j >= 0 and zf.lines[j].strip().startswith("///"):
+        out.append(zf.lines[j].strip()[3:].strip() if False else zf.lines[j].strip()[3:])
+        j -= 1
+    return [l[1:] if l.startswith(" ") else l for l in reversed(out)]
+
+
+def file_doc(zf):
+    out = []
+    for l in zf.lines:
+        s = l.strip()
+        if s.startswith("//!"):
+            out.append(s[3:][1:] if s[3:].startswith(" ") else s[3:])
+        elif s == "" and not out:
+            continue
+        else:
+            break
+    return out
+
+
+def signature(zf, k, max_lines=40):
+    """Collect a declaration's signature starting at line k."""
+    parts, bal = [], 0
+    for j in range(k, min(len(zf.lines), k + max_lines)):
+        s = zf.san[j]
+        parts.append(sanitize(zf.lines[j], keep_strings=True).strip())
+        bal += s.count("(") - s.count(")")
+        st = s.rstrip()
+        if bal <= 0 and (st.endswith("{") or st.endswith(";") or st.endswith(",")):
+            break
+    sig = " ".join(p for p in parts if p)
+    sig = re.sub(r"\s+", " ", sig)
+    sig = re.sub(r"\(\s+", "(", sig)
+    sig = re.sub(r",\s*\)", ")", sig)
+    return sig
+
+
+def rhs(zf, k):
+    """Text after '=' of a const decl, joined until ';' (bounded)."""
+    text = ""
+    for j in range(k, min(len(zf.lines), k + 6)):
+        text += " " + sanitize(zf.lines[j], keep_strings=True).strip()
+        if ";" in zf.san[j] or zf.san[j].rstrip().endswith("{"):
+            break
+    if "=" not in text:
+        return ""
+    return text.split("=", 1)[1].strip().rstrip(";").strip()
+
+
+class Resolver:
+    def __init__(self, std):
+        self.std = std
+        self.root = file_container(ZFile.get(os.path.join(std, "std.zig")), "std")
+        self.trail = []
+
+    def import_file(self, cur, arg):
+        if arg == "std":
+            return self.root
+        if not arg.endswith(".zig"):
+            return None
+        path = os.path.join(os.path.dirname(cur.zf.path), arg)
+        if not os.path.exists(path):
+            return None
+        name = os.path.splitext(os.path.basename(path))[0]
+        return file_container(ZFile.get(path), name)
+
+    def lookup_scoped(self, cur, name):
+        """Look a name up in the container, then the file top level, then std root."""
+        hit = cur.find(name)
+        if hit:
+            return cur, hit
+        top = file_container(cur.zf, cur.zf.path)
+        hit = top.find(name)
+        if hit:
+            return top, hit
+        if name == "std":
+            return None, "std"
+        return None, None
+
+    def eval_expr(self, cur, expr, depth=0):
+        """Evaluate a type expression to a Container, or a (container, line, match) decl."""
+        if depth > 25:
+            return None
+        expr = expr.strip()
+        m = re.match(r'@import\("([^"]+)"\)(.*)$', expr)
+        if m:
+            c = self.import_file(cur, m.group(1))
+            if c is None:
+                return None
+            rest = m.group(2).strip()
+            if rest.startswith("."):
+                return self.walk(c, rest[1:], depth + 1)
+            return c
+        if expr.startswith("@This()"):
+            rest = expr[len("@This()"):].strip()
+            return self.walk(cur, rest[1:], depth + 1) if rest.startswith(".") else cur
+        m = re.match(r'^([A-Za-z_][A-Za-z0-9_.]*)\s*(\(.*)?$', expr)
+        if not m:
+            return None
+        path = m.group(1)
+        first, _, rest = path.partition(".")
+        scope, hit = self.lookup_scoped(cur, first)
+        if hit == "std":
+            base = self.root
+        elif hit is None:
+            return None
+        else:
+            base = self.deref(scope, hit, depth + 1, want_container=bool(rest) or bool(m.group(2)))
+        if base is None:
+            return None
+        if rest:
+            return self.walk(base, rest, depth + 1)
+        return base
+
+    def deref(self, scope, hit, depth, want_container):
+        """Turn a decl into the container it denotes (if any); else return the decl itself."""
+        k, m = hit
+        zf = scope.zf
+        name = m.group("name")
+        self.trail.append(f"{os.path.relpath(zf.path, self.std)}:{k + 1}: {name}")
+        if m.group("kind") == "fn":
+            if not want_container:
+                return (scope, k, m)
+            end = zf.block_end(k) if zf.san[k].rstrip().endswith("{") or "{" in zf.san[k] else k
+            # multi-line fn signature: find the line that opens the body
+            j = k
+            while j < len(zf.lines) and not zf.san[j].rstrip().endswith("{") and ";" not in zf.san[j]:
+                j += 1
+            if j >= len(zf.lines) or ";" in zf.san[j]:
+                return (scope, k, m)
+            end = zf.block_end(j)
+            for r in range(j + 1, end + 1):
+                if RETURN_CONTAINER_RE.match(zf.san[r]):
+                    return Container(zf, r + 1, zf.block_end(r), zf.depth[r] + 1, name)
+            for r in range(j + 1, end + 1):
+                mm = re.match(r'^\s*return\s+([A-Za-z_@][^;]*);', zf.san[r])
+                if mm:
+                    inner = Container(zf, j + 1, end, zf.depth[j] + 1, name)
+                    res = self.eval_expr(inner, mm.group(1), depth + 1)
+                    if isinstance(res, tuple):
+                        return self.deref(res[0], (res[1], res[2]), depth + 1, True)
+                    if res is not None:
+                        return res
+            return (scope, k, m)
+        if CONTAINER_RE.search(zf.san[k]):
+            return Container(zf, k + 1, zf.block_end(k), zf.depth[k] + 1, name)
+        expr = rhs(zf, k)
+        if expr:
+            res = self.eval_expr(scope, expr, depth + 1)
+            if isinstance(res, tuple) and not want_container:
+                return res
+            if isinstance(res, tuple):
+                return self.deref(res[0], (res[1], res[2]), depth + 1, True)
+            if res is not None:
+                return res
+        return (scope, k, m)
+
+    def walk(self, cur, dotted, depth=0):
+        parts = [p for p in dotted.split(".") if p]
+        for idx, part in enumerate(parts):
+            if not isinstance(cur, Container):
+                return None
+            hit = cur.find(part)
+            if hit is None:
+                self.missing = (cur, part)
+                return None
+            last = idx == len(parts) - 1
+            res = self.deref(cur, hit, depth + 1, want_container=not last)
+            if last:
+                # Show the decl itself, but remember what it denotes.
+                self.denotes = res if isinstance(res, Container) else None
+                if isinstance(res, tuple) and (res[0].zf.path != cur.zf.path or res[1] != hit[0]):
+                    self.alias_target = res
+                return (cur, hit[0], hit[1])
+            cur = res
+        return cur
+
+
+def print_decl(std, cont, k, m, denotes, list_members):
+    zf = cont.zf
+    rel = os.path.relpath(zf.path, std)
+    print(f"{zf.path}:{k + 1}")
+    for d in doc_comment(zf, k):
+        print(f"/// {d}".rstrip())
+    print(signature(zf, k))
+    if denotes is not None and list_members:
+        print()
+        print_container(std, denotes, header=(denotes.zf.path != zf.path or denotes.start != k + 1))
+
+
+def print_container(std, c, header=True):
+    zf = c.zf
+    if header:
+        if c.start == 0:
+            print(f"{zf.path} (file is a {'type' if any(True for _ in c.fields()) else 'namespace'})")
+            for d in file_doc(zf):
+                print(f"//! {d}".rstrip())
+        else:
+            print(f"-> defined at {zf.path}:{c.start}")
+    fields = list(c.fields())
+    if fields:
+        print("fields:")
+        for k, f in fields:
+            print(f"  {k + 1}: {f}")
+    print("pub members:")
+    for k, m in c.decls(pub_only=True):
+        print(f"  {k + 1}: {signature(zf, k)}")
+
+
+def iter_all_decls(std):
+    for dirpath, dirnames, filenames in os.walk(std):
+        dirnames.sort()
+        for fn in sorted(filenames):
+            if not fn.endswith(".zig"):
+                continue
+            path = os.path.join(dirpath, fn)
+            try:
+                zf = ZFile(path)
+            except Exception:
+                continue
+            rel = os.path.relpath(path, std)
+            modpath = "std" if rel == "std.zig" else "std." + rel[:-4].replace(os.sep, ".")
+            stack = []  # (name, inner_depth)
+            for k, s in enumerate(zf.san):
+                while stack and zf.depth[k] < stack[-1][1]:
+                    stack.pop()
+                m = DECL_RE.match(s)
+                if not m:
+                    continue
+                name = m.group("name")
+                opens = s.rstrip().endswith("{")
+                if m.group("pub"):
+                    qual = ".".join([modpath] + [n for n, _ in stack] + [name])
+                    yield rel, k + 1, qual, signature(zf, k, 40)
+                if opens and (CONTAINER_RE.search(s) or (m.group("kind") == "fn" and re.search(r"\)\s*type\s*\{\s*$", s))):
+                    stack.append((name, zf.depth[k] + 1))
+                elif m.group("kind") == "fn" and not opens:
+                    # multi-line fn signature returning type: look ahead for the body opener
+                    for j in range(k + 1, min(len(zf.lines), k + 12)):
+                        sj = zf.san[j].rstrip()
+                        if sj.endswith("{"):
+                            if re.search(r"\)\s*type\s*\{$", sj):
+                                stack.append((name, zf.depth[j] + 1))
+                            break
+                        if ";" in sj:
+                            break
+
+
+def main(argv):
+    std = std_dir_default()
+    args, list_members, icase, full = [], True, False, False
+    search = None
+    gen = False
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--std":
+            std = argv[i + 1]
+            i += 1
+        elif a == "-s":
+            search = argv[i + 1]
+            i += 1
+        elif a == "-n":
+            list_members = False
+        elif a == "-i":
+            icase = True
+        elif a == "-a":
+            full = True
+        elif a == "--gen-decls":
+            gen = True
+        elif a in ("-h", "--help"):
+            print(__doc__)
+            return 0
+        else:
+            args.append(a)
+        i += 1
+
+    if gen:
+        try:
+            ver = subprocess.run(["zig", "version"], capture_output=True, text=True, timeout=20).stdout.strip()
+        except Exception:
+            ver = "unknown"
+        print(f"# Every pub fn/const/var in the Zig std (zig {ver}) as FILE:LINE: qualified.name: signature")
+        print("# Regenerate from the skill directory: bin/zigdoc --gen-decls > reference/std-decls.txt")
+        for rel, line, qual, sig in iter_all_decls(std):
+            print(f"{rel}:{line}: {qual}: {sig}")
+        return 0
+    if search is not None:
+        rx = re.compile(search, re.I if icase else 0)
+        n = 0
+        for rel, line, qual, sig in iter_all_decls(std):
+            target = qual if full else qual.rsplit(".", 1)[-1]
+            if rx.search(target):
+                print(f"{rel}:{line}: {qual}: {sig}")
+                n += 1
+        if n == 0:
+            print("no matches", file=sys.stderr)
+            return 1
+        return 0
+    if not args:
+        print(__doc__)
+        return 2
+
+    status = 0
+    for name in args:
+        r = Resolver(std)
+        r.denotes = None
+        r.missing = None
+        dotted = name[4:] if name.startswith("std.") else ("" if name == "std" else name)
+        if not dotted:
+            print_container(std, r.root)
+            continue
+        res = r.walk(r.root, dotted)
+        if res is None:
+            msg = f"zigdoc: could not resolve {name}"
+            if r.missing:
+                c, part = r.missing
+                msg += f" ('{part}' not found in {c.zf.path}" + (f" container at line {c.start}" if c.start else "") + ")"
+            print(msg, file=sys.stderr)
+            print(f"  try: zigdoc -s '^{re.escape(dotted.split('.')[-1])}$'", file=sys.stderr)
+            status = 1
+            continue
+        if isinstance(res, Container):
+            print_container(std, res)
+        else:
+            cont, k, m = res
+            print_decl(std, cont, k, m, r.denotes, list_members)
+            if getattr(r, "alias_target", None):
+                tc, tk, tm = r.alias_target
+                print("\n(alias of)")
+                print_decl(std, tc, tk, tm, None, False)
+        if len(args) > 1:
+            print("-" * 60)
+    return status
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except BrokenPipeError:
+        sys.exit(0)
